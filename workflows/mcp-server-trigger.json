@@ -1,0 +1,78 @@
+{
+  "name": "MCP Server – SerpApi Search",
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "headerAuth",
+        "path": "84b38bfb-54fa-4357-b7d7-02a16540161d"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6a060e65-574d-4290-bc23-8e211c6fc9f0",
+      "name": "MCP Server Trigger",
+      "webhookId": "84b38bfb-54fa-4357-b7d7-02a16540161d",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "F9AnFMuEqpcwAuQT",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "q": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Search_Query__q_', ``, 'string') }}",
+        "additionalFields": {
+          "num": "5",
+          "json_restrictor": "answer_box,organic_results"
+        },
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApiTool",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "123c54f5-29f3-44e5-b90f-45b0cb4bb628",
+      "name": "Google search in SerpApi",
+      "credentials": {
+        "serpApi": {
+          "id": "0TtKkGHW4mT6i3JD",
+          "name": "SerpApi account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google search in SerpApi": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ae7980f3-b611-487d-8443-a94b5b04b0fa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b8a6b193eb405644f2ba354fc59a26d6e00361bcde1dda6bbc019b64fea770f9"
+  },
+  "nodeGroups": [],
+  "id": "IZlhXlN56ReYcKYc",
+  "tags": []
+}

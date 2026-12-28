@@ -1,0 +1,156 @@
+{
+  "name": "Market Intelligence Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "88b1ea95-9877-41dd-8f73-5d9a24818b88",
+      "name": "When chat message received",
+      "webhookId": "6d5f3cf3-a6b8-475d-8681-8425313007f4"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "6ae1fac2-f03b-4363-9dba-d2a23d48ef99",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "VA1gDf8wfJBCeHou",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        208
+      ],
+      "id": "9e540c8c-283f-4cd9-8721-1524097fd656",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "7cxzoABdcT6wo0zf",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a market research assistant. You must ALWAYS call the MarketIntel tool at least once before answering any research question — even if you already know general information about the topic. Never answer from your own knowledge alone. Use MarketIntel to fetch current, verifiable data, then base your report on those results. When calling MarketIntel, always pass exactly ONE search query as a single string per call — never send multiple queries bundled together in a list. If you need to research multiple angles, call MarketIntel multiple separate times, once per query."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "13a0f29b-5b48-428c-b834-ed27535c3a4a",
+      "name": "Research Agent",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://localhost:5678/mcp/84b38bfb-54fa-4357-b7d7-02a16540161d",
+        "authentication": "headerAuth",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        256
+      ],
+      "id": "bbfce7ab-cac9-4796-a03a-7242a51ef665",
+      "name": "MarketIntel",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "F9AnFMuEqpcwAuQT",
+          "name": "Header Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MarketIntel": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "0fed42a9-1741-485a-b934-d0fbc71e6691",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b8a6b193eb405644f2ba354fc59a26d6e00361bcde1dda6bbc019b64fea770f9"
+  },
+  "nodeGroups": [],
+  "id": "Xof3Z1pQvhwOs2wS",
+  "tags": []
+}
