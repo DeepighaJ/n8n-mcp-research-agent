@@ -86,6 +86,8 @@ n8n-mcp-research-agent/
 │   └── mcp-server-trigger.json
 ├── docs/
 │   └── architecture-diagram-v3-tree.svg
+│   └── mcp-server-workflow.png
+│   └── research-agent-workflow.png
 └── eval/
     └── test-prompts.md
 ```

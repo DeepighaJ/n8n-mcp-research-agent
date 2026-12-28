@@ -3,12 +3,14 @@
   "nodes": [
     {
       "parameters": {
-        "options": {}
+        "options": {
+          "responseMode": "responseNodes"
+        }
       },
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.4,
       "position": [
-        0,
+        -64,
         0
       ],
       "id": "88b1ea95-9877-41dd-8f73-5d9a24818b88",
@@ -60,7 +62,7 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
       "position": [
-        208,
+        192,
         0
       ],
       "id": "13a0f29b-5b48-428c-b834-ed27535c3a4a",
@@ -80,7 +82,7 @@
       "typeVersion": 1.4,
       "position": [
         352,
-        256
+        208
       ],
       "id": "bbfce7ab-cac9-4796-a03a-7242a51ef665",
       "name": "MarketIntel",
@@ -90,6 +92,55 @@
           "name": "Header Auth account"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "sanitize",
+        "text": "={{ $json.output }}",
+        "guardrails": {
+          "pii": {
+            "value": {
+              "type": "selected",
+              "entities": [
+                "EMAIL_ADDRESS",
+                "US_PASSPORT",
+                "US_SSN",
+                "PHONE_NUMBER",
+                "CREDIT_CARD",
+                "US_BANK_NUMBER"
+              ]
+            }
+          },
+          "secretKeys": {
+            "value": {
+              "permissiveness": "balanced"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.guardrails",
+      "typeVersion": 2,
+      "position": [
+        528,
+        0
+      ],
+      "id": "cb8bb92e-d2a7-46d6-ac3b-adf99546be57",
+      "name": "Guardrails"
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.guardrailsInput }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chat",
+      "typeVersion": 1.3,
+      "position": [
+        768,
+        0
+      ],
+      "id": "4a389b3f-7542-4f06-a939-e583093308a3",
+      "name": "Chat",
+      "webhookId": "0c690902-b478-4a8b-920f-61e9ae7e9d04"
     }
   ],
   "pinData": {},
@@ -137,6 +188,28 @@
           }
         ]
       ]
+    },
+    "Guardrails": {
+      "main": [
+        [
+          {
+            "node": "Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Agent": {
+      "main": [
+        [
+          {
+            "node": "Guardrails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -145,7 +218,7 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "0fed42a9-1741-485a-b934-d0fbc71e6691",
+  "versionId": "917ea180-8ee5-4266-af9c-768b6a0506be",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "b8a6b193eb405644f2ba354fc59a26d6e00361bcde1dda6bbc019b64fea770f9"
