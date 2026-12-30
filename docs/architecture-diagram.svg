@@ -1,47 +1,117 @@
-<svg width="680" height="560" viewBox="0 0 680 560" xmlns="http://www.w3.org/2000/svg" role="img">
-<title>Production architecture of the n8n MCP Research Agent</title>
-<desc>A user sends a chat message into a Research Agent workflow inside a local Docker Compose stack. The agent uses Gemini as its LLM, stores conversation memory in a shared Postgres database, and calls a separate MCP Server workflow over an authenticated MCP connection. The MCP Server workflow uses a SerpApi tool, restricted to trimmed JSON fields, to fetch live results from Google Search outside the Docker stack.</desc>
+<svg width="960" height="850" viewBox="0 0 960 850" xmlns="http://www.w3.org/2000/svg" role="img" xmlns:c2pa="http://c2pa.org/manifest">
+<title>Architecture of the n8n MCP Market Intelligence Agent with guardrails and evaluation</title>
+<desc>A user chat message enters the Market Intelligence Agent workflow inside a local Docker Compose stack. An input guardrail (jailbreak and topical alignment, judged by Google Gemini) either sends a fixed refusal or passes the message to the Research Agent. The agent uses Gemini for reasoning, stores chat memory in Postgres, and calls a separate MCP Server workflow over an authenticated MCP connection; that workflow runs a trimmed SerpApi Google Search outside the stack. The agent's answer goes through an output guardrail that redacts PII and secret keys before the chat reply. A separate Eval - Guardrail Accuracy workflow runs a labelled Data Table of 8 prompts through a copy of the input guardrail and scores correct = 1.00.</desc>
 <defs>
 <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
 <path d="M2 1L8 5L2 9" fill="none" stroke="#333333" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
 </marker>
 </defs>
 
-<rect width="680" height="560" fill="#ffffff"/>
+<rect width="960" height="850" fill="#ffffff"/>
 
-<!-- User node -->
-<rect x="170" y="30" width="200" height="40" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="0.5"/>
-<text x="270" y="50" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">User (chat)</text>
+<!-- Docker Compose container -->
+<rect x="200" y="90" width="740" height="640" rx="20" fill="#f9fafb" stroke="#9ca3af" stroke-width="0.5"/>
+<text x="220" y="716" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#374151">Docker Compose — local, persistent volumes</text>
 
-<line x1="230" y1="70" x2="230" y2="160" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
-<line x1="310" y1="160" x2="310" y2="70" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<!-- Agent workflow region -->
+<rect x="215" y="135" width="445" height="410" rx="12" fill="#f3e8ff" stroke="#a855f7" stroke-width="0.5"/>
+<text x="235" y="158" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#111827">Agent workflow (n8n)</text>
 
-<!-- Outer Docker Compose container -->
-<rect x="40" y="110" width="600" height="350" rx="20" fill="#f9fafb" stroke="#9ca3af" stroke-width="0.5"/>
-<text x="60" y="135" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#374151">Docker Compose — local, persistent volumes</text>
+<!-- Reply path (dashed), drawn first so other lines sit on top -->
+<path d="M495 505 L682 505 L682 40 L522 40" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<line x1="650" y1="205" x2="682" y2="205" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="602" y="31" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#6b7280">reply</text>
 
-<!-- Research Agent region -->
-<rect x="70" y="160" width="250" height="220" rx="12" fill="#f3e8ff" stroke="#a855f7" stroke-width="0.5"/>
-<text x="195" y="195" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Research Agent (n8n)</text>
-<text x="195" y="217" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">Chat Trigger → Gemini agent</text>
-<text x="195" y="239" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">MarketIntel tool + memory</text>
+<!-- User -->
+<rect x="320" y="20" width="200" height="40" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="0.5"/>
+<text x="420" y="40" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">User (chat)</text>
+<line x1="420" y1="60" x2="420" y2="178" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="432" y="118" font-family="Arial, sans-serif" font-size="11" fill="#6b7280">message</text>
 
-<!-- MCP Server region -->
-<rect x="360" y="160" width="250" height="220" rx="12" fill="#e6fffa" stroke="#14b8a6" stroke-width="0.5"/>
-<text x="485" y="195" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">MCP Server workflow (n8n)</text>
-<text x="485" y="217" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">Server Trigger + Header Auth</text>
-<text x="485" y="239" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">SerpApi tool (JSON-trimmed)</text>
+<!-- Input guardrails -->
+<rect x="325" y="180" width="190" height="50" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.5"/>
+<text x="420" y="198" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#111827">Input Guardrails</text>
+<text x="420" y="216" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="11" fill="#4b5563">Jailbreak + Topical Alignment</text>
 
-<!-- MCP connector -->
-<line x1="320" y1="270" x2="358" y2="270" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<!-- Fail branch -->
+<line x1="515" y1="205" x2="563" y2="205" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="539" y="196" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#b91c1c">Fail</text>
+<rect x="565" y="185" width="85" height="40" rx="8" fill="#fee2e2" stroke="#ef4444" stroke-width="0.5"/>
+<text x="607" y="199" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#111827">Refusal</text>
+<text x="607" y="213" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="11" fill="#4b5563">fixed reply</text>
 
-<!-- Postgres connector -->
-<line x1="195" y1="380" x2="195" y2="400" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
-<rect x="95" y="400" width="200" height="40" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="0.5"/>
-<text x="195" y="420" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">Postgres (shared DB)</text>
+<!-- Pass branch -->
+<line x1="420" y1="230" x2="420" y2="273" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="430" y="257" font-family="Arial, sans-serif" font-size="11" fill="#15803d">Pass</text>
 
-<!-- SerpApi external connector -->
-<line x1="485" y1="380" x2="485" y2="480" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
-<rect x="375" y="480" width="220" height="40" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="0.5"/>
-<text x="485" y="500" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">Google Search (SerpApi)</text>
-</svg>
+<!-- Research agent -->
+<rect x="305" y="275" width="230" height="80" rx="10" fill="#e9d5ff" stroke="#a855f7" stroke-width="0.5"/>
+<text x="420" y="297" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Research Agent</text>
+<text x="420" y="317" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">Gemini + chat memory</text>
+<text x="420" y="335" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">MarketIntel MCP tool</text>
+
+<!-- Postgres -->
+<line x1="537" y1="335" x2="563" y2="335" stroke="#333333" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<rect x="565" y="315" width="85" height="40" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="0.5"/>
+<text x="607" y="329" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#111827">Postgres</text>
+<text x="607" y="343" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="11" fill="#4b5563">chat memory</text>
+
+<!-- Output guardrails -->
+<line x1="420" y1="355" x2="420" y2="393" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="325" y="395" width="190" height="50" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.5"/>
+<text x="420" y="413" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#111827">Output Guardrails</text>
+<text x="420" y="431" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="11" fill="#4b5563">Redact PII + secret keys</text>
+
+<!-- Chat reply -->
+<line x1="420" y1="445" x2="420" y2="483" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="345" y="485" width="150" height="40" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="0.5"/>
+<text x="420" y="505" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">Chat reply</text>
+
+<!-- Gemini (external) -->
+<rect x="20" y="190" width="160" height="140" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="0.5"/>
+<text x="100" y="228" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#111827">Google Gemini</text>
+<text x="100" y="250" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">LLM API (external)</text>
+<text x="100" y="272" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="11" fill="#4b5563">agent reasoning</text>
+<text x="100" y="288" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="11" fill="#4b5563">+ guardrail LLM judge</text>
+<line x1="182" y1="205" x2="323" y2="205" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5 4" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<line x1="182" y1="315" x2="303" y2="315" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5 4" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+
+<!-- MCP server region -->
+<rect x="705" y="245" width="220" height="135" rx="12" fill="#e6fffa" stroke="#14b8a6" stroke-width="0.5"/>
+<text x="815" y="272" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#111827">MCP Server workflow (n8n)</text>
+<text x="815" y="298" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">Server Trigger + Header Auth</text>
+<text x="815" y="318" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" fill="#4b5563">SerpApi tool (JSON-trimmed)</text>
+<text x="815" y="342" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="11" fill="#6b7280">answer_box + organic_results</text>
+
+<!-- MCP connector (drawn after the reply line so it sits on top) -->
+<line x1="537" y1="295" x2="703" y2="295" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="598" y="285" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#6b7280">MCP tool call</text>
+
+<!-- SerpApi external -->
+<line x1="815" y1="380" x2="815" y2="758" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="705" y="760" width="220" height="40" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="0.5"/>
+<text x="815" y="780" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="13" font-weight="600" fill="#111827">Google Search (SerpApi)</text>
+
+<!-- Eval workflow region -->
+<rect x="215" y="570" width="445" height="130" rx="12" fill="#eff6ff" stroke="#3b82f6" stroke-width="0.5"/>
+<text x="235" y="592" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#111827">Eval - Guardrail Accuracy workflow (n8n)</text>
+
+<rect x="232" y="608" width="105" height="60" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="0.5"/>
+<text x="284" y="630" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#111827">Data Table</text>
+<text x="284" y="648" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="11" fill="#4b5563">8 labeled prompts</text>
+<line x1="337" y1="638" x2="350" y2="638" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="352" y="608" width="115" height="60" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.5"/>
+<text x="409" y="630" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#111827">Input Guardrails</text>
+<text x="409" y="648" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="11" fill="#4b5563">mirrors production</text>
+<line x1="467" y1="638" x2="485" y2="638" stroke="#333333" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<rect x="487" y="608" width="155" height="60" rx="8" fill="#ffffff" stroke="#3b82f6" stroke-width="0.5"/>
+<text x="564" y="628" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#111827">Set Outputs + metric</text>
+<text x="564" y="646" text-anchor="middle" dominant-baseline="central" font-family="Arial, sans-serif" font-size="11" fill="#4b5563">correct = 1.00 (8 of 8)</text>
+
+<text x="235" y="688" font-family="Arial, sans-serif" font-size="11" font-style="italic" fill="#4b5563">Run on demand from the Evaluations tab; keep in sync with production</text>
+
+<!-- Legend -->
+<text x="20" y="830" font-family="Arial, sans-serif" font-size="11" fill="#6b7280">Solid arrows: request flow   |   Dashed: LLM calls and reply path   |   Amber: guardrails</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTozN2JkNDEyZi1lYjg5LTQ3NjQtOTFlMC05YjgxMjJhYzA2MzgAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaKh9YHDi+E0HUHpus4PtyUEAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjZGRiOGM4Ni01Y2MwLTQxYmUtOWIzYS04NzljMmNlZWNlYzJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo9W3dXogIbyuNhCHq8UEUwwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg2eYmUakscCfAYhY72LnM9ZsEJ8/t00eUNB8/houZCZ+kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaDbyjv+4lbpYzInK1eiMdMwAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYICucOUCWLEinI/qbJGL7ajeBDsuxxJ53shuelXOxd3D1ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSvEZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjM3YmQ0MTJmLWViODktNDc2NC05MWUwLTliODEyMmFjMDYzOC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmIyMmI0NTNhLWU5YzUtNDBiOC1iMWQ0LWEwMTA4NmMzZmJhY3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDZ5iZRqSxwJ8BiFjvYucz1mwQnz+3TR5Q0Hz+Gi5kJn6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgga2yHl1Sadts9yF75tuh2v8OMiBWd6GY3+Sd5S+Y63meiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggApW3CWxEFp2UdEcCK4ZQXIJYkEfWShGfoQHqh2FL9L10Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQHHyxjAOiHY86vBVy7wHFViE100Ij2VfyfInl67ogXeNkfWAfGQTPQD7qaNkZP1WxdlgrYsVoPN7kAY5lx9UBEs=</c2pa:manifest></metadata></svg>
